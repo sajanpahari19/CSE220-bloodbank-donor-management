@@ -1,0 +1,41 @@
+@startuml
+!include _style.iuml
+title D-SQ-02  Sequence – Request, Approve & Issue Blood (V-1.0)
+autonumber
+actor "Hospital User" as H
+boundary "Request UI" as RUI
+control "RequestController" as RC
+actor "Blood Bank Staff" as S
+control "InventoryService" as IS
+database "Database" as DB
+participant "Email/SMS Service" as N
+H -> RUI : fill request (group, component, units, urgency)
+RUI -> RC : submitRequest(form)
+activate RC
+RC -> DB : save(request, status = Pending)
+RC --> RUI : requestId
+deactivate RC
+RUI --> H : show REQ id, status Pending
+S -> RC : openQueue()
+activate RC
+RC -> DB : pending requests (Emergency first)
+DB --> RC : list
+RC --> S : queue
+S -> RC : approve(requestId)
+RC -> IS : allocate(group, component, units)
+activate IS
+IS -> DB : available units ordered by expiry
+DB --> IS : units
+alt enough stock
+  IS -> DB : status = Issued; link unit to request
+  IS --> RC : issued units
+  RC -> DB : request status = Issued
+  RC ->> N : notify hospital (approved / issued)
+  RC --> S : print issue slip
+else not enough stock
+  IS --> RC : shortfall
+  RC --> S : offer partial issue / reject with reason
+end
+deactivate IS
+deactivate RC
+@enduml

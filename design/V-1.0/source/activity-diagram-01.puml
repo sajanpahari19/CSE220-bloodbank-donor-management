@@ -1,0 +1,34 @@
+@startuml
+!include _style.iuml
+title D-ACT-01  Activity – Blood Donation Process (V-1.0)
+|Donor|
+start
+:Arrive with appointment;
+|Blood Bank Staff|
+:Check in donor;
+:Run eligibility check\n(age, weight, Hb, 90-day gap, questionnaire);
+if (Eligible?) then (no)
+  :Record deferral and\nnext eligible date;
+  |Donor|
+  :Receive deferral advice;
+  stop
+else (yes)
+endif
+|Blood Bank Staff|
+:Collect blood (350–450 ml);
+:Generate bag number\nand create unit(s);
+fork
+  :Update donor's\nlast donation date;
+fork again
+  :Set unit status = Quarantined;
+end fork
+|Lab Technician|
+:Run 5 screening tests;
+if (Any test reactive?) then (yes)
+  :Discard unit;
+  :Flag donor for counselling;
+else (no)
+  :Release unit (Available);
+endif
+stop
+@enduml

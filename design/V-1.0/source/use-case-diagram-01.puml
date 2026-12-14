@@ -1,0 +1,36 @@
+@startuml
+!include _style.iuml
+title D-UC-01  Use Case – Donor & Donation Management (V-1.0)
+left to right direction
+actor Donor as D
+actor "Blood Bank Staff" as S
+actor "Administrator" as A
+actor "Email/SMS Service" as N <<system>>
+rectangle "Blood Bank / Donor Management System" {
+  usecase "UC-01 Register as Donor" as UC1
+  usecase "UC-02 Log In" as UC2
+  usecase "UC-03 Check Eligibility" as UC3
+  usecase "UC-04 Book Appointment" as UC4
+  usecase "UC-05 Cancel / Reschedule\nAppointment" as UC5
+  usecase "UC-06 Record Donation" as UC6
+  usecase "UC-07 Create Blood Unit\n(bag number)" as UC7
+  usecase "UC-08 Separate Components" as UC8
+  usecase "UC-09 Manage Users & Roles" as UC9
+  usecase "Send Confirmation" as UCN
+}
+D --> UC1
+D --> UC2
+D --> UC4
+D --> UC5
+S --> UC2
+S --> UC6
+A --> UC2
+A --> UC9
+UC4 ..> UC3 : <<include>>
+UC6 ..> UC3 : <<include>>
+UC6 ..> UC7 : <<include>>
+UC8 ..> UC7 : <<extend>>
+UC4 ..> UCN : <<include>>
+UC1 ..> UCN : <<include>>
+UCN --> N
+@enduml
