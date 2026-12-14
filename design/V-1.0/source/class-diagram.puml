@@ -1,0 +1,119 @@
+@startuml
+!include _style.iuml
+title D-CL-01  Class Diagram – Domain Model (V-1.0)
+hide empty methods
+skinparam linetype polyline
+abstract class User {
+  - userId : String
+  - name : String
+  - email : String
+  - phone : String
+  - passwordHash : String
+  - role : Role
+  + login(email, password) : Boolean
+  + logout() : void
+}
+enum Role {
+  DONOR
+  STAFF
+  LAB_TECH
+  HOSPITAL
+  ADMIN
+}
+class Donor {
+  - donorId : String
+  - dateOfBirth : Date
+  - gender : String
+  - bloodGroup : BloodGroup
+  - weightKg : Double
+  - lastDonationDate : Date
+  - deferredUntil : Date
+  + register() : void
+  + checkEligibility() : EligibilityResult
+}
+class Staff {
+  - staffId : String
+  - designation : String
+  + recordDonation(a : Appointment) : Donation
+  + approveRequest(r : BloodRequest) : void
+  + rejectRequest(r : BloodRequest, reason : String) : void
+}
+class LabTechnician {
+  + recordScreening(u : BloodUnit) : ScreeningResult
+}
+class HospitalUser {
+  - hospitalName : String
+  + submitRequest() : BloodRequest
+}
+class BloodBank {
+  - bankId : String
+  - name : String
+  - location : String
+  - minStock : Map<BloodGroup, Integer>
+  + searchStock(group, component) : List<BloodUnit>
+}
+class Appointment {
+  - appointmentId : String
+  - slotTime : DateTime
+  - status : AppointmentStatus
+  + book() : void
+  + cancel() : void
+}
+class Donation {
+  - donationId : String
+  - collectedOn : Date
+  - volumeMl : Integer
+  - hemoglobin : Double
+}
+class BloodUnit {
+  - bagNumber : String
+  - bloodGroup : BloodGroup
+  - component : Component
+  - expiryDate : Date
+  - status : UnitStatus
+
+  + release() : void
+  + discard() : void
+}
+class ScreeningResult {
+  - hiv : Boolean
+  - hbv : Boolean
+  - hcv : Boolean
+  - syphilis : Boolean
+  - malaria : Boolean
+  + isSafe() : Boolean
+}
+class BloodRequest {
+  - requestId : String
+  - patientName : String
+  - bloodGroup : BloodGroup
+  - component : Component
+  - unitsRequired : Integer
+  - urgency : Urgency
+  - status : RequestStatus
+
+}
+class Alert {
+  - alertId : String
+  - type : AlertType
+  - createdAt : DateTime
+  + raise() : void
+}
+
+User <|-- Donor
+User <|-- Staff
+User <|-- LabTechnician
+User <|-- HospitalUser
+User ..> Role
+Donor "1" -- "0..*" Appointment : books >
+BloodBank "1" *-- "0..*" Appointment : offers >
+Appointment "1" -- "0..1" Donation : results in >
+Donation "1" *-- "1..3" BloodUnit : produces >
+BloodUnit "1" *-- "0..1" ScreeningResult
+BloodBank "1" o-- "0..*" BloodUnit : stores >
+Staff "0..*" -- "1" BloodBank : works at >
+HospitalUser "1" -- "0..*" BloodRequest : submits >
+BloodRequest "0..1" -- "0..*" BloodUnit : issued >
+BloodBank "1" -- "0..*" Alert : raises >
+
+@enduml

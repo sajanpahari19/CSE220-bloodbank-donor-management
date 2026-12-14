@@ -1,0 +1,23 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #444444
+skinparam actorBorderColor #7a1f1f
+skinparam actorBackgroundColor #fbe9e9
+skinparam usecaseBorderColor #7a1f1f
+skinparam usecaseBackgroundColor #fdf3f3
+skinparam rectangleBorderColor #555555
+skinparam classBorderColor #7a1f1f
+skinparam classBackgroundColor #fdf6f6
+skinparam classHeaderBackgroundColor #f3d6d6
+skinparam participantBorderColor #7a1f1f
+skinparam participantBackgroundColor #fdf3f3
+skinparam sequenceLifeLineBorderColor #888888
+skinparam activityBorderColor #7a1f1f
+skinparam activityBackgroundColor #fdf3f3
+skinparam activityDiamondBorderColor #7a1f1f
+skinparam activityDiamondBackgroundColor #fff8e6
+skinparam noteBackgroundColor #fffbe6
+skinparam noteBorderColor #c9b458
+skinparam titleFontSize 16

@@ -1,0 +1,35 @@
+@startuml
+!include _style.iuml
+title D-ACT-02  Activity – Blood Request Processing (V-1.0)
+|Hospital User|
+start
+:Search availability;
+:Submit request with\nrequisition form;
+|Blood Bank Staff|
+:Review request\n(Emergency first);
+if (Request valid?) then (no)
+  :Reject with reason;
+  |Hospital User|
+  :Receive rejection notice;
+  stop
+else (yes)
+endif
+|Blood Bank Staff|
+:Cross-match sample;
+if (Enough compatible stock?) then (yes)
+  :Allocate units FEFO;
+  :Issue units and print slip;
+  |Hospital User|
+  :Receive units;
+else (no)
+
+  :Issue partial units\nor place on wait list;
+endif
+|System|
+:Recalculate stock levels;
+if (Stock below minimum?) then (yes)
+  :Raise low-stock alert;
+else (no)
+endif
+stop
+@enduml

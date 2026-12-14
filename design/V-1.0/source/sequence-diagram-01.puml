@@ -1,0 +1,39 @@
+@startuml
+!include _style.iuml
+title D-SQ-01  Sequence – Book Donation Appointment (V-1.0)
+autonumber
+actor Donor
+boundary "Booking UI" as UI
+control "AppointmentController" as AC
+control "EligibilityService" as ES
+entity "Appointment" as AP
+database "Database" as DB
+participant "Email/SMS Service" as N
+Donor -> UI : choose blood bank, date, slot
+UI -> AC : requestBooking(donorId, slotId)
+activate AC
+AC -> ES : checkEligibility(donorId)
+activate ES
+ES -> DB : getDonor(donorId)
+DB --> ES : donor record
+ES --> AC : EligibilityResult
+deactivate ES
+alt not eligible
+  AC --> UI : deferred (next eligible date)
+  UI --> Donor : show deferral message
+else eligible
+  AC -> DB : getSlot(slotId)
+  DB --> AC : slot (booked / capacity)
+  alt slot full
+    AC --> UI : "Slot full"
+    UI --> Donor : ask for another slot
+  else slot available
+    AC -> AP ** : create(donorId, slotId)
+    AC -> DB : save(appointment); bookedCount + 1
+    AC ->> N : sendConfirmation(donor, appointment)
+    AC --> UI : appointment confirmed
+    UI --> Donor : show confirmation
+  end
+end
+deactivate AC
+@enduml
